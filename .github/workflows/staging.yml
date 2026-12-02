@@ -1,0 +1,28 @@
+# Manual: Actions → "Deploy to staging" → Run workflow → pick a branch.
+# Publishes that branch to https://<user>.github.io/danmarkskort/staging/ — a stable URL
+# that a hidden WordPress test page can iframe. /staging/version.txt shows what's deployed.
+name: Deploy to staging
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "${{ github.ref_name }} ${{ github.sha }} $(date -u +%FT%TZ)" > site/version.txt
+      - uses: JamesIves/github-pages-deploy-action@v4
+        with:
+          folder: site
+          branch: gh-pages
+          target-folder: staging
+          clean: true
+          commit-message: "staging: ${{ github.ref_name }} @ ${{ github.sha }}"

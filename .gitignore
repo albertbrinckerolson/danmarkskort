@@ -1,0 +1,23 @@
+# dependencies / tooling output
+node_modules/
+playwright-report/
+test-results/
+blob-report/
+
+# Real data must never be committed (contains organiser details).
+*.csv
+*.xlsx
+*.xls
+site/data/local.json
+exports/
+
+# secrets
+.env
+.env.*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/*
+!.vscode/extensions.json
