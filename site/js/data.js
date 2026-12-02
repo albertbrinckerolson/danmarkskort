@@ -42,6 +42,19 @@ export function flagUrlFor(typeKey, config) {
   return config.flags[type ? type.flag : config.fallbackFlag];
 }
 
+/**
+ * Text to match a normalised query against: the normalised text, the same text with å/ø written
+ * as aa/oe ("taarnby", "koebenhavn"), and any aliases for names it contains.
+ */
+export function searchableText(text, config) {
+  const normalized = normalizeText(text);
+  const spelledOut = normalizeText(String(text).toLowerCase().normalize("NFC").replaceAll("å", "aa").replaceAll("ø", "oe"));
+  const aliases = Object.entries(config.searchAliases)
+    .filter(([name]) => normalized.includes(normalizeText(name)))
+    .flatMap(([, names]) => names.map(normalizeText));
+  return [normalized, spelledOut, ...aliases].join(" | ");
+}
+
 export function normalizeEvents(payload, config) {
   const list = Array.isArray(payload) ? payload : payload?.events;
   if (!Array.isArray(list)) throw new Error("Data has no events array");
@@ -61,10 +74,12 @@ export function normalizeEvents(payload, config) {
       event.infoImg = images[(Number.isFinite(numericId) ? numericId : index) % images.length];
       event.position = { lat: parseFloat(raw.lat), lng: parseFloat(raw.lng) };
       event.when = formatWhenText(event);
-      event.search_blob = normalizeText(
+      event.address_blob = searchableText(event.adresse, config);
+      event.search_blob = searchableText(
         [event.title, event.kort_beskrivelse, event.lang_beskrivelse, event.adresse, event.organisation, event.party_type, event.when].join(
           " ",
         ),
+        config,
       );
       return event;
     })
@@ -89,7 +104,7 @@ export function filterEvents(events, { query = "", types = {} } = {}) {
  */
 export function eventsToFocus(results, query) {
   const q = normalizeText(query);
-  const inAddress = results.filter((event) => normalizeText(event.adresse).includes(q));
+  const inAddress = results.filter((event) => event.address_blob.includes(q));
   return inAddress.length && inAddress.length >= results.length / 2 ? inAddress : results;
 }
 
