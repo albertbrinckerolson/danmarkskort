@@ -17,7 +17,7 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: echo "${{ github.ref_name }} ${{ github.sha }} $(date -u +%FT%TZ)" > site/version.txt
       - uses: JamesIves/github-pages-deploy-action@v4
         with:
