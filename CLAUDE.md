@@ -33,6 +33,10 @@ Podio → WordPress snippet (cron) → /wp-json/danmarkskort/v1/events → site/
 
 - This repo is public. Never commit secrets, Podio credentials, real exports (`.csv`, `.xlsx`, `local.json`) or
   organiser contact details. `site/data/sample.json` must stay fictional.
+  The only exception is `site/2026/data/events.json`, the final 2026 events, approved by the user. It must
+  not contain e-mail addresses, phone numbers or the names of private people.
+- `site/2026/` is the finished 2026 map: a separate copy of the app with its own config and data. Change it only
+  when the user asks for a change to 2026, and don't carry work on the current season over to it.
 - No build step. `site/` is deployed as-is, as plain ES modules.
 - Use relative URLs inside `site/`. It is served from `/danmarkskort/`, `/staging/` and `/pr-preview/pr-N/`.
 - Event data is untrusted. Insert it as text with `h()` from `details.js`, pass links through `safeUrl()`,

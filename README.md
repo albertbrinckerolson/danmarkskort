@@ -16,9 +16,10 @@ grundlovsfesten.dk/danmarkskort… ──iframe (wordpress/elementor-embed.html)
 |---|---|
 | `site/` | The app, deployed as-is. `js/config.js` holds season settings (data URL, icons, overlays, texts). |
 | `site/data/sample.json` | Fictional events used for local dev, tests and previews (`?data=sample`). |
+| `site/2026/` | The finished 2026 map, served at `/2026/`: its own copy of the app and the final events (`data/events.json`). No Podio or WordPress data needed. |
 | `wordpress/` | Snippet + Elementor embed. **Pasted manually** into WP-admin — see `wordpress/README.md`. |
 | `tests/` | `unit/` (Node test runner) and `e2e/` (Playwright, desktop + mobile). |
-| `scripts/csv-to-fixture.mjs` | Converts an old Podio CSV export to the JSON format (for local testing). |
+| `scripts/csv-to-fixture.mjs` | Converts an old Podio CSV export to the JSON format, for local testing or a finished season (`--publish`). |
 
 ## Setup (once per machine)
 
