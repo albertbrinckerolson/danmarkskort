@@ -150,3 +150,48 @@ test("mobile: typing in search opens the sheet", async ({ page }, testInfo) => {
   await expect(page.locator("#panel")).toHaveAttribute("data-sheet", "half");
   await expect(page.locator(".partyRow[data-uid]")).toHaveCount(2);
 });
+
+test("search moves the map to the matching parties and back", async ({ page }, testInfo) => {
+  await openMap(page);
+  const view = () => page.evaluate(() => ({ zoom: window.__dk.map.getZoom(), ...window.__dk.map.getCenter().toJSON() }));
+  const zoom = async () => (await view()).zoom;
+  const start = await view();
+
+  // A place: zooms in close.
+  await page.locator("#searchInput").fill("københavn");
+  await expect.poll(zoom).toBeGreaterThan(start.zoom + 2);
+  await page.waitForTimeout(1000); // camera animation
+  const copenhagen = await view();
+  expect(Math.abs(copenhagen.lng - 12.57)).toBeLessThan(0.1);
+  await snap(page, testInfo, "search-place.png");
+
+  // Not a place: parties in København and Vejle, both fully visible between the controls and the sheet.
+  await page.locator("#searchInput").fill("kaffe");
+  await expect.poll(zoom).toBeLessThan(copenhagen.zoom - 1);
+  await page.waitForTimeout(1000);
+  const bar = await page.locator("#controlsBar").boundingBox();
+  const panel = await page.locator("#panel").boundingBox();
+  const map = await page.locator("#map").boundingBox();
+  for (const id of ["1001", "1014"]) {
+    const flag = page.locator(`img.custom-flag-marker[data-id="${id}"]`);
+    await expect(flag).toBeVisible();
+    const box = await flag.boundingBox();
+    expect(box.x).toBeGreaterThanOrEqual(map.x);
+    expect(box.x + box.width).toBeLessThanOrEqual(map.x + map.width);
+    expect(box.y).toBeGreaterThanOrEqual(isMobileProject(testInfo) ? bar.y + bar.height : map.y);
+    expect(box.y + box.height).toBeLessThanOrEqual(isMobileProject(testInfo) ? panel.y : map.y + map.height);
+  }
+  await snap(page, testInfo, "search-topic.png");
+
+  // No matches: the map stays put.
+  const before = await view();
+  await page.locator("#searchInput").fill("findes ikke");
+  await expect(page.locator(".partyRow--message")).toBeAttached();
+  await page.waitForTimeout(1200);
+  expect(await view()).toEqual(before);
+
+  // Cleared: back to the start view.
+  await page.locator("#searchInput").fill("");
+  await expect.poll(async () => Math.abs((await zoom()) - start.zoom)).toBeLessThan(0.01);
+  await expect.poll(async () => Math.abs((await view()).lat - start.lat)).toBeLessThan(0.01);
+});

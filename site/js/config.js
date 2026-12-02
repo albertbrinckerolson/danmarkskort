@@ -34,6 +34,13 @@ export const config = {
     mobile: { center: { lat: 56.15, lng: 10.4 }, zoom: 6.5, focusZoom: 9, bounds: { south: 54.55, west: 8.05, north: 57.75, east: 12.7 } },
   },
 
+  // Searching moves the map to the matching parties; clearing the search returns to the start view.
+  searchView: {
+    delay: 350, // ms after the list has updated, so the map doesn't jump on every keystroke
+    maxZoom: 12, // closest zoom, e.g. for a single match
+    maxZoomOut: 1.5, // how far below the start zoom it may go (the mobile sheet leaves little room)
+  },
+
   links: {
     home: "https://grundlovsfesten.dk/",
   },

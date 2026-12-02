@@ -82,6 +82,17 @@ export function filterEvents(events, { query = "", types = {} } = {}) {
   return events.filter((event) => (types[event.typeKey] ?? true) && (!q || event.search_blob.includes(q)));
 }
 
+/**
+ * Which of the search results the map should zoom to. When at least half of them match on address,
+ * the search is for a place ("københavn"), and a party elsewhere that only mentions it is left out.
+ * Otherwise ("kage") it's all of them.
+ */
+export function eventsToFocus(results, query) {
+  const q = normalizeText(query);
+  const inAddress = results.filter((event) => normalizeText(event.adresse).includes(q));
+  return inAddress.length && inAddress.length >= results.length / 2 ? inAddress : results;
+}
+
 export async function loadEvents(url, config) {
   const response = await fetch(url, { cache: "no-store" });
   if (!response.ok) throw new Error(`HTTP ${response.status} for ${url}`);
