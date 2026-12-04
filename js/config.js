@@ -24,6 +24,10 @@ export const config = {
   // Only events whose engagement/status contains this text are shown (null = all).
   requiredStatus: "fest planlagt",
 
+  // Id of the party that is always first in the list when it matches the search and filters, and gets a
+  // star and a coloured row (null = none). Pick an id that only one party has.
+  highlightedId: null,
+
   // Layout breakpoint. Keep in sync with wordpress/elementor-embed.html.
   mobileMediaQuery: "(max-width: 767px), (max-height: 500px)",
 
