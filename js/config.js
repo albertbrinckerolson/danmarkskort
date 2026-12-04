@@ -34,6 +34,12 @@ export const config = {
     mobile: { center: { lat: 56.15, lng: 10.4 }, zoom: 6.5, focusZoom: 9, bounds: { south: 54.55, west: 8.05, north: 57.75, east: 12.7 } },
   },
 
+  // Other names people search for. Only add places that occur in the event addresses.
+  // (å/aa and ø/oe are handled in data.js and need no entry here.)
+  searchAliases: {
+    københavn: ["copenhagen", "kbh", "cph"],
+  },
+
   // Searching moves the map to the matching parties; clearing the search returns to the start view.
   searchView: {
     delay: 350, // ms after the list has updated, so the map doesn't jump on every keystroke
