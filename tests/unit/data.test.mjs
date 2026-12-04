@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { config } from "../../site/js/config.js";
-import { eventsToFocus, filterEvents, normalizeEvents, resolveDataSource, typeKeyFor } from "../../site/js/data.js";
+import { eventsToFocus, filterEvents, normalizeEvents, resolveDataSource, searchableText, typeKeyFor } from "../../site/js/data.js";
 
 const sample = JSON.parse(await readFile(new URL("../../site/data/sample.json", import.meta.url), "utf8"));
 const events = normalizeEvents(sample, config);
@@ -30,12 +30,23 @@ test("filterEvents: type toggles and accent-insensitive search", () => {
   assert.equal(filterEvents(events, { query: "findes ikke" }).length, 0);
 });
 
+test("search finds alternative spellings", () => {
+  const finds = (query, text) => filterEvents([{ search_blob: searchableText(text, config) }], { query }).length === 1;
+  for (const query of ["København", "kobenhavn", "koebenhavn", "Copenhagen", "kbh", "cph"])
+    assert.ok(finds(query, "1307 København K"), query);
+  for (const query of ["Tårnby", "tarnby", "taarnby"]) assert.ok(finds(query, "2770 Tårnby"), query);
+  for (const query of ["Århus", "aarhus", "arhus"]) assert.ok(finds(query, "8000 Aarhus C"), query);
+  assert.ok(!finds("copenhagen", "8000 Aarhus C"));
+});
+
 test("eventsToFocus: place searches ignore parties elsewhere that only mention the place", () => {
-  const cph = [{ adresse: "Kongens Have, 1307 København K" }, { adresse: "Blågårdsgade 10, 2200 København N" }];
-  const aarhus = { adresse: "Rådhuspladsen, 8000 Aarhus C" };
+  const at = (address) => ({ address_blob: searchableText(address, config) });
+  const cph = [at("Kongens Have, 1307 København K"), at("Blågårdsgade 10, 2200 København N")];
+  const aarhus = at("Rådhuspladsen, 8000 Aarhus C");
   assert.deepEqual(eventsToFocus([...cph, aarhus], "københavn"), cph);
+  assert.deepEqual(eventsToFocus([...cph, aarhus], "Copenhagen"), cph);
   // "kage" in one street name must not hide the parties that serve cake
-  const all = [{ adresse: "Kagerupvej 1" }, ...cph, aarhus];
+  const all = [at("Kagerupvej 1"), ...cph, aarhus];
   assert.deepEqual(eventsToFocus(all, "kage"), all);
   assert.deepEqual(eventsToFocus(cph, "fællessang"), cph);
   assert.deepEqual(eventsToFocus([], "x"), []);

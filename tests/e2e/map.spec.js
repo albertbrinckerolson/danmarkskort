@@ -44,6 +44,8 @@ test("type filter and search update list and count", async ({ page }, testInfo) 
 
   await page.locator("#searchInput").fill("aarhus");
   await expect(page.locator(".partyRow[data-uid]")).toHaveCount(1);
+  await page.locator("#searchInput").fill("Copenhagen"); // alias: 6 parties in København, 2 of them private
+  await expect(page.locator(".partyRow[data-uid]")).toHaveCount(4);
   await page.locator("#searchInput").fill("findes ikke");
   await expect(page.locator(".partyRow--message")).toBeVisible();
 });
