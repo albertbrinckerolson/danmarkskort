@@ -12,7 +12,7 @@ Podio → WordPress snippet (cron) → /wp-json/danmarkskort/v1/events → site/
 
 | Change | File |
 |---|---|
-| Data URL, map ID, start view, icons, filters, overlays, all UI text | `site/js/config.js` |
+| Data URL, map ID, start view, icons, filters, overlays, highlighted party, all UI text | `site/js/config.js` |
 | Event fields, filtering, search (the JSON contract is documented at the top) | `site/js/data.js` |
 | Date/time text, URL safety | `site/js/format.js` |
 | Event details and list rows (shared by both layouts) | `site/js/details.js` |

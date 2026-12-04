@@ -43,7 +43,7 @@ export function renderListRow(event, config, onClick) {
   const t = config.texts;
   return h(
     "button",
-    { type: "button", class: "partyRow", "data-uid": event.uid, onclick: onClick },
+    { type: "button", class: event.highlighted ? "partyRow partyRow--highlighted" : "partyRow", "data-uid": event.uid, onclick: onClick },
     h("span", { class: "partyTitle" }, event.title || t.untitled),
     event.organisation && h("span", { class: "partyMeta" }, event.organisation),
     h("span", { class: "partyTypeTag" }, event.party_type || t.unknownType),

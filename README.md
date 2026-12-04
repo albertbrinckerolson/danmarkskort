@@ -74,6 +74,7 @@ Changes in `wordpress/` are **not** deployed by this — paste them into WP-admi
    **Show Podio fields**, check every needed field maps to a key; if not, update
    `dk_map_field_map()` in `wordpress/danmarkskort-snippet.php` (PR) and re-paste the snippet.
 2. **Refresh now**, then open the endpoint and check the JSON (no contact details!).
-3. In `site/js/config.js`: `season`, `data.live` (the endpoint URL), images/overlays/texts.
+3. In `site/js/config.js`: `season`, `data.live` (the endpoint URL), `highlightedId` (the party that
+   is always first in the list, or `null`), images/overlays/texts.
 4. PR → check the preview on desktop + phone → merge.
 5. Elementor: one HTML widget with `wordpress/elementor-embed.html`.

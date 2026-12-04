@@ -21,6 +21,11 @@ test("2026: types and place search", () => {
   assert.equal(filterEvents(events, { query: "copenhagen" }).length, 23);
 });
 
+test("2026: the highlighted id belongs to exactly one party", () => {
+  // Some parties share an id in the 2026 data.
+  if (config.highlightedId !== null) assert.equal(events.filter((e) => e.highlighted).length, 1);
+});
+
 test("2026: every event has a title, address and time", () => {
   assert.deepEqual(
     events.filter((e) => !e.title || !e.adresse || !e.when).map((e) => e.uid),
