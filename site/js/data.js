@@ -68,6 +68,7 @@ export function normalizeEvents(payload, config) {
       for (const field of TEXT_FIELDS) event[field] = String(raw[field] ?? "").trim();
       event.party_type = event.party_type.toLowerCase();
       event.uid = `event-${index}-${event.id || "x"}`;
+      event.highlighted = event.id !== "" && event.id === config.highlightedId;
       event.typeKey = typeKeyFor(event.party_type, config);
       event.flagUrl = flagUrlFor(event.typeKey, config);
       const numericId = parseInt(event.id, 10);
@@ -88,7 +89,8 @@ export function normalizeEvents(payload, config) {
         Number.isFinite(event.position.lat) &&
         Number.isFinite(event.position.lng) &&
         (!required || normalizeText(event.engagement).includes(required)),
-    );
+    )
+    .sort((a, b) => b.highlighted - a.highlighted); // highlighted first, otherwise the order of the data
 }
 
 /** Applies search query + enabled type toggles. Unknown types ("other") are always shown. */

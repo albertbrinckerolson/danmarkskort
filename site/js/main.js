@@ -88,6 +88,9 @@ function applyFilters() {
   $("sheetSummary").textContent = config.texts.sheetSummary(state.filtered.length);
   markers.show(state.filtered);
   renderList();
+  // New results are read from the top (#panel scrolls on desktop, #panelBody on mobile).
+  $("panel").scrollTop = 0;
+  $("panelBody").scrollTop = 0;
 }
 
 // ---------- selection ----------

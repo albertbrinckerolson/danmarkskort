@@ -30,6 +30,27 @@ test("filterEvents: type toggles and accent-insensitive search", () => {
   assert.equal(filterEvents(events, { query: "findes ikke" }).length, 0);
 });
 
+test("highlighted party: first when it matches the search and filters, otherwise absent", () => {
+  const ids = (list) => list.map((e) => e.id);
+  const highlightedId = "1014";
+  const withHighlight = normalizeEvents(sample, { ...config, highlightedId });
+  const others = ids(events).filter((id) => id !== highlightedId);
+  assert.notEqual(events[0].id, highlightedId);
+  assert.deepEqual(ids(withHighlight), [highlightedId, ...others]); // the rest keep their order
+  assert.deepEqual(ids(withHighlight.filter((e) => e.highlighted)), [highlightedId]);
+
+  assert.deepEqual(ids(filterEvents(withHighlight, { query: "kaffe" })), [highlightedId, "1001"]);
+  assert.ok(!ids(filterEvents(withHighlight, { query: "aarhus" })).includes(highlightedId));
+  const { typeKey } = withHighlight[0];
+  assert.ok(!ids(filterEvents(withHighlight, { types: { [typeKey]: false } })).includes(highlightedId));
+
+  for (const none of [null, "findes ikke"]) {
+    const list = normalizeEvents(sample, { ...config, highlightedId: none });
+    assert.deepEqual(ids(list), ids(events));
+    assert.ok(list.every((e) => !e.highlighted));
+  }
+});
+
 test("search finds alternative spellings", () => {
   const finds = (query, text) => filterEvents([{ search_blob: searchableText(text, config) }], { query }).length === 1;
   for (const query of ["København", "kobenhavn", "koebenhavn", "Copenhagen", "kbh", "cph"])

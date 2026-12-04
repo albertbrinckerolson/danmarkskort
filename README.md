@@ -16,9 +16,10 @@ grundlovsfesten.dk/danmarkskort… ──iframe (wordpress/elementor-embed.html)
 |---|---|
 | `site/` | The app, deployed as-is. `js/config.js` holds season settings (data URL, icons, overlays, texts). |
 | `site/data/sample.json` | Fictional events used for local dev, tests and previews (`?data=sample`). |
+| `site/2026/` | The finished 2026 map, served at `/2026/`: its own copy of the app and the final events (`data/events.json`). No Podio or WordPress data needed. |
 | `wordpress/` | Snippet + Elementor embed. **Pasted manually** into WP-admin — see `wordpress/README.md`. |
 | `tests/` | `unit/` (Node test runner) and `e2e/` (Playwright, desktop + mobile). |
-| `scripts/csv-to-fixture.mjs` | Converts an old Podio CSV export to the JSON format (for local testing). |
+| `scripts/csv-to-fixture.mjs` | Converts an old Podio CSV export to the JSON format, for local testing or a finished season (`--publish`). |
 
 ## Setup (once per machine)
 
@@ -73,6 +74,7 @@ Changes in `wordpress/` are **not** deployed by this — paste them into WP-admi
    **Show Podio fields**, check every needed field maps to a key; if not, update
    `dk_map_field_map()` in `wordpress/danmarkskort-snippet.php` (PR) and re-paste the snippet.
 2. **Refresh now**, then open the endpoint and check the JSON (no contact details!).
-3. In `site/js/config.js`: `season`, `data.live` (the endpoint URL), images/overlays/texts.
+3. In `site/js/config.js`: `season`, `data.live` (the endpoint URL), `highlightedId` (the party that
+   is always first in the list, or `null`), images/overlays/texts.
 4. PR → check the preview on desktop + phone → merge.
 5. Elementor: one HTML widget with `wordpress/elementor-embed.html`.

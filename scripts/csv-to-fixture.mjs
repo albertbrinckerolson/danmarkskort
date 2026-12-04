@@ -4,20 +4,25 @@
 //
 //   npm run fixture:from-csv -- path/to/podio_export.csv            → site/data/local.json (git-ignored)
 //   npm run fixture:from-csv -- path/to/export.csv --anonymise --out site/data/sample.json
+//   npm run fixture:from-csv -- path/to/podio_export.csv --publish --out site/2026/data/events.json
 //
-// Only public fields are written (no phone/e-mail). Columns are looked up by header name
+// --publish writes the file a finished season is served from: planned events only, without e-mail addresses.
+//
+// Only public fields are written (no phone/e-mail columns). Columns are looked up by header name
 // using the same aliases as the 2026 map.
 
 import { readFile, writeFile } from "node:fs/promises";
+import { basename } from "node:path";
 
 const args = process.argv.slice(2);
 const input = args.find((a) => !a.startsWith("--"));
 const outIndex = args.indexOf("--out");
 const output = outIndex >= 0 ? args[outIndex + 1] : "site/data/local.json";
 const anonymise = args.includes("--anonymise");
+const publish = args.includes("--publish");
 
 if (!input) {
-  console.error("Usage: node scripts/csv-to-fixture.mjs <export.csv> [--anonymise] [--out file.json]");
+  console.error("Usage: node scripts/csv-to-fixture.mjs <export.csv> [--anonymise | --publish] [--out file.json]");
   process.exit(1);
 }
 
@@ -67,8 +72,11 @@ const stripHtml = (v) =>
     .replace(/<br\s*\/?>/gi, "\n")
     .replace(/<[^>]+>/g, "")
     .replace(/&nbsp;/g, " ")
+    .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
     .replace(/&amp;/g, "&")
     .trim();
+
+const EMAIL = /[\w.+-]+@[\w-]+(\.[\w-]+)+/g;
 
 // Same aliases as the 2026 map's getFirstCell() calls.
 const ALIASES = {
@@ -78,15 +86,15 @@ const ALIASES = {
   party_type: ["Festens Karrakter", "Festens karakter", "flagUrl_thing"],
   kort_beskrivelse: ["Kort beskrivelse af arrangementet", "Kort beskrivelse"],
   lang_beskrivelse: ["Lang beskrivelse af arrangementet", "Lang beskrivelse"],
-  adresse: ["Festens Adresse (formatted)", "Festens Adresse", "Udstillingens Adresse"],
+  adresse: ["adresse", "Festens Adresse (formatted)", "Festens Adresse", "Udstillingens Adresse"],
   dato: ["Dato", "Udstilling starter", "Startdato"],
   festdag: ["Festdag (uge 23)", "Festdag"],
-  start_tid: ["Starttidspunkt", "Udstilling starter"],
-  sluttid: ["Sluttidspunkt", "Udstilling slutter"],
+  start_tid: ["start_tid", "Starttidspunkt", "Udstilling starter"],
+  sluttid: ["sluttid", "Sluttidspunkt", "Udstilling slutter"],
   hjemmeside: ["Link til hjemmeside", "Link", "Hjemmeside"],
   engagement: ["Engagement"],
-  lat: ["Festens Adresse (lat)", "Festens adresse latitude", "Udstillingens Adresse latitude"],
-  lng: ["Festens Adresse (lng)", "Festens adresse longitude", "Udstillingens Adresse longitude"],
+  lat: ["position_lat", "Festens Adresse (lat)", "Festens adresse latitude", "Udstillingens Adresse latitude"],
+  lng: ["position_lng", "Festens Adresse (lng)", "Festens adresse longitude", "Udstillingens Adresse longitude"],
 };
 
 const [header, ...rows] = parseCsv(await readFile(input, "utf8"));
@@ -115,7 +123,7 @@ const engagementText = (raw) => {
   }
 };
 
-const events = rows.map((row, index) => {
+let events = rows.map((row, index) => {
   const event = Object.fromEntries(Object.entries(ALIASES).map(([key, aliases]) => [key, cell(row, aliases)]));
   event.engagement = engagementText(event.engagement);
   event.party_type = event.party_type.toLowerCase();
@@ -133,5 +141,13 @@ const events = rows.map((row, index) => {
   return event;
 });
 
-await writeFile(output, JSON.stringify({ generated_at: new Date().toISOString(), source: input, events }, null, 2) + "\n");
+if (publish) {
+  events = events.filter((event) => event.engagement.toLowerCase().includes("fest planlagt"));
+  for (const event of events) {
+    if (event.hjemmeside.match(EMAIL)) event.hjemmeside = ""; // "http://name@example.dk" is an address, not a website
+    for (const key of Object.keys(event)) event[key] = event[key].replace(EMAIL, "").trim();
+  }
+}
+
+await writeFile(output, JSON.stringify({ generated_at: new Date().toISOString(), source: basename(input), events }, null, 2) + "\n");
 console.log(`Wrote ${events.length} events to ${output}${anonymise ? " (anonymised)" : ""}`);
